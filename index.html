@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan de Entrenamiento</title>
+  <meta name="theme-color" content="#0d1014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Entrenamiento">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <style>
+    :root {
+      --bg: #0d1014;
+      --panel: #151a21;
+      --panel-2: #1b222b;
+      --line: #2a3340;
+      --text: #f4f7fb;
+      --muted: #9da9b8;
+      --soft: #cbd3dd;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+      --radius: 8px;
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(34, 197, 94, .16), transparent 28rem),
+        linear-gradient(135deg, #0d1014 0%, #111923 55%, #121418 100%);
+      color: var(--text);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3vw, 2.2rem);
+      letter-spacing: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn, .text-btn {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .88);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
+    }
+
+    .icon-btn {
+      width: 40px;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+
+    .text-btn.primary {
+      border-color: rgba(34, 197, 94, .55);
+      background: #1f8f4b;
+    }
+
+    .text-btn.warning {
+      border-color: rgba(245, 158, 11, .5);
+      color: #ffe0a3;
+    }
+
+    .text-btn.danger {
+      border-color: rgba(239, 68, 68, .55);
+      color: #fecaca;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .layout.history-mode {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .layout.history-mode .side {
+      display: none;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .82);
+      color: var(--soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 66px;
+      text-align: left;
+    }
+
+    .tab.active {
+      background: linear-gradient(180deg, rgba(34, 197, 94, .26), rgba(21, 26, 33, .92));
+      border-color: rgba(34, 197, 94, .55);
+      color: var(--text);
+    }
+
+    .tab strong, .tab span {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .tab strong {
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .tab span {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .74);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 70px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      margin-bottom: 6px;
+    }
+
+    .stat strong {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .progress-shell {
+      height: 9px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.06);
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .25s ease;
+    }
+
+    .exercise-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .exercise-card {
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .86);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 132px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 156px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+    }
+
+    .exercise-card.selected {
+      border-color: rgba(56, 189, 248, .65);
+      background: rgba(25, 36, 46, .95);
+    }
+
+    .exercise-card.done {
+      border-color: rgba(34, 197, 94, .42);
+    }
+
+    .figure {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-height: 128px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .figure svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .exercise-media {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      background: #fff;
+    }
+
+    .figure.with-media {
+      background: #fff;
+    }
+
+    .detail-figure {
+      min-height: 330px;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 12px;
+    }
+
+    .history-view {
+      display: grid;
+      gap: 12px;
+    }
+
+    .calendar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .86);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .calendar-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .calendar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .weekday {
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .calendar-day {
+      min-height: 92px;
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .72);
+      border-radius: var(--radius);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .calendar-day.empty {
+      opacity: .35;
+      background: rgba(21, 26, 33, .35);
+    }
+
+    .day-number {
+      color: var(--soft);
+      font-weight: 700;
+      font-size: .88rem;
+    }
+
+    .session-chip {
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(34,197,94,.13);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: .72rem;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .session-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .session-row {
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .86);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .session-row h3 {
+      margin: 0 0 5px;
+      font-size: .98rem;
+    }
+
+    .session-row p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .exercise-main h2 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      letter-spacing: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .pill {
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.05);
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--soft);
+      white-space: nowrap;
+    }
+
+    .muscles {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.35;
+    }
+
+    .card-actions {
+      display: grid;
+      gap: 8px;
+      justify-items: end;
+    }
+
+    .check {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .check.done {
+      background: var(--accent);
+      color: #07130b;
+      border-color: var(--accent);
+    }
+
+    .side {
+      position: sticky;
+      top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: rgba(21, 26, 33, .9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .panel-head h2, .panel-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .timer-display {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      margin: 4px 0 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .timer-actions button {
+      min-height: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .timer-actions button.active {
+      border-color: rgba(34,197,94,.55);
+      background: #1f8f4b;
+    }
+
+    .detail-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .mini {
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      border-radius: var(--radius);
+      padding: 9px;
+    }
+
+    .mini span {
+      display: block;
+      color: var(--muted);
+      font-size: .72rem;
+      margin-bottom: 4px;
+    }
+
+    .mini strong {
+      font-size: .95rem;
+    }
+
+    .notes {
+      color: var(--soft);
+      line-height: 1.45;
+      font-size: .9rem;
+      margin: 0;
+    }
+
+    .log-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    input, select, textarea {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #10151b;
+      color: var(--text);
+      padding: 8px 10px;
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: .84rem;
+    }
+
+    .log-table th, .log-table td {
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 8px 4px;
+      text-align: left;
+      color: var(--soft);
+    }
+
+    .log-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chart {
+      height: 110px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      align-items: end;
+      gap: 7px;
+      padding-top: 12px;
+    }
+
+    .bar {
+      min-height: 8px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      position: relative;
+    }
+
+    .bar span {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: .68rem;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, .72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      width: min(720px, 100%);
+      max-height: min(780px, 92vh);
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: #151a21;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .editor-grid .wide { grid-column: 1 / -1; }
+
+    .tips {
+      display: grid;
+      gap: 8px;
+      color: var(--soft);
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .tip {
+      border-left: 3px solid rgba(34,197,94,.72);
+      padding: 5px 0 5px 10px;
+    }
+
+    .person .skin { fill: #d8a063; }
+    .person .shirt { fill: #2dd4bf; }
+    .person .shorts { fill: #1f2937; }
+    .person .bar { stroke: #cbd5e1; stroke-width: 4; stroke-linecap: round; }
+    .person .weight { fill: #94a3b8; }
+    .person .bench { fill: #475569; }
+    .person .machine { stroke: #64748b; stroke-width: 4; fill: none; }
+    .person .cable { stroke: #94a3b8; stroke-width: 2; }
+    .person .limb { stroke: #d8a063; stroke-width: 8; stroke-linecap: round; fill: none; }
+    .person .body { stroke: #2dd4bf; stroke-width: 10; stroke-linecap: round; fill: none; }
+
+    .motion-press .arms { animation: press 1.3s ease-in-out infinite alternate; transform-origin: 60px 48px; }
+    .motion-fly .arms { animation: fly 1.4s ease-in-out infinite alternate; transform-origin: 60px 55px; }
+    .motion-pull .arms { animation: pulldown 1.35s ease-in-out infinite alternate; transform-origin: 60px 42px; }
+    .motion-row .arms { animation: row 1.35s ease-in-out infinite alternate; transform-origin: 62px 62px; }
+    .motion-squat .body-group { animation: squat 1.4s ease-in-out infinite alternate; transform-origin: 60px 88px; }
+    .motion-leg .legs { animation: leg 1.4s ease-in-out infinite alternate; transform-origin: 70px 75px; }
+    .motion-hinge .body-group { animation: hinge 1.5s ease-in-out infinite alternate; transform-origin: 58px 82px; }
+    .motion-raise .arms { animation: raise 1.35s ease-in-out infinite alternate; transform-origin: 60px 55px; }
+    .motion-curl .forearms { animation: curl 1.25s ease-in-out infinite alternate; transform-origin: 55px 67px; }
+    .motion-triceps .forearms { animation: triceps 1.25s ease-in-out infinite alternate; transform-origin: 64px 58px; }
+    .motion-abs .body-group { animation: crunch 1.3s ease-in-out infinite alternate; transform-origin: 58px 75px; }
+    .motion-calf .body-group { animation: calf 1s ease-in-out infinite alternate; transform-origin: 60px 92px; }
+
+    @keyframes press { to { transform: translateY(-14px); } }
+    @keyframes fly { to { transform: rotate(-10deg) scaleX(.72); } }
+    @keyframes pulldown { to { transform: translateY(18px); } }
+    @keyframes row { to { transform: translateX(-13px); } }
+    @keyframes squat { to { transform: translateY(14px) scaleY(.92); } }
+    @keyframes leg { to { transform: rotate(-21deg) translateX(8px); } }
+    @keyframes hinge { to { transform: rotate(13deg) translateY(8px); } }
+    @keyframes raise { to { transform: rotate(-18deg) translateY(-6px); } }
+    @keyframes curl { to { transform: rotate(-34deg) translateY(-8px); } }
+    @keyframes triceps { to { transform: rotate(28deg) translateY(8px); } }
+    @keyframes crunch { to { transform: rotate(-9deg) translateY(-5px); } }
+    @keyframes calf { to { transform: translateY(-7px); } }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { position: static; }
+    }
+
+    @media (max-width: 680px) {
+      .app { padding: 12px; }
+      .topbar { grid-template-columns: 1fr; }
+      .top-actions { justify-content: flex-start; }
+      .tabs { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .exercise-card {
+        grid-template-columns: 116px 1fr;
+        min-height: 126px;
+      }
+      .figure { min-height: 112px; }
+      .detail-figure { min-height: 280px; }
+      .calendar-grid { gap: 5px; }
+      .calendar-day { min-height: 78px; padding: 6px; }
+      .card-actions {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, 1fr);
+        justify-items: stretch;
+      }
+      .card-actions .check { justify-self: start; }
+      .log-form { grid-template-columns: 1fr 1fr; }
+      .log-form button { grid-column: 1 / -1; }
+      .editor-grid { grid-template-columns: 1fr; }
+      .editor-grid .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Plan de Entrenamiento</h1>
+      </div>
+      <div class="top-actions">
+        <button class="text-btn" id="exportBtn" title="Descargar progreso">Exportar</button>
+        <button class="text-btn" id="importBtn" title="Importar progreso">Importar</button>
+        <input id="importFile" type="file" accept="application/json" hidden>
+        <button class="text-btn primary" id="finishWorkoutBtn" title="Guardar entrenamiento en historial">Finalizar entrenamiento</button>
+        <button class="text-btn warning" id="resetDayBtn" title="Reiniciar marcas del dia">Reiniciar dia</button>
+        <button class="text-btn primary" id="openEditorBtn" title="Editar rutina">Editar rutina</button>
+      </div>
+    </header>
+
+    <section class="layout" id="appLayout">
+      <div>
+        <nav class="tabs" id="dayTabs"></nav>
+        <div class="stats" id="stats"></div>
+        <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="exercise-list" id="exerciseList"></div>
+      </div>
+
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Descanso</h2>
+            <span class="pill" id="timerMode">Listo</span>
+          </div>
+          <div class="panel-body">
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-actions">
+              <button data-rest="60">60 s</button>
+              <button data-rest="90">90 s</button>
+              <button data-rest="150">2:30</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="detailPanel"></section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Consejos del mes</h3>
+          </div>
+          <div class="panel-body tips">
+            <div class="tip">Calenta 5-10 minutos y hace 1 o 2 series livianas antes del primer ejercicio pesado.</div>
+            <div class="tip">En press, sentadilla y remos, intenta progresar de a poco en peso o repeticiones.</div>
+            <div class="tip">Descansa 2-3 minutos en compuestos y 60-90 segundos en aislados.</div>
+            <div class="tip">Segui registrando cargas: pasar de 55 a 65 kg ya marca una base muy buena.</div>
+          </div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div class="modal" id="editorModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h2>Editar ejercicio</h2>
+        <button class="icon-btn" id="closeEditorBtn" title="Cerrar">x</button>
+      </div>
+      <div class="panel-body">
+        <form id="editorForm" class="editor-grid">
+          <input type="hidden" id="editId">
+          <div class="field">
+            <label for="editDay">Dia</label>
+            <select id="editDay"></select>
+          </div>
+          <div class="field">
+            <label for="editPattern">Visual</label>
+            <select id="editPattern"></select>
+          </div>
+          <div class="field">
+            <label for="editOrder">Numero</label>
+            <input id="editOrder" type="number" min="1" step="1" required>
+          </div>
+          <div class="field wide">
+            <label for="editName">Nombre</label>
+            <input id="editName" required>
+          </div>
+          <div class="field">
+            <label for="editSets">Series</label>
+            <input id="editSets" required>
+          </div>
+          <div class="field">
+            <label for="editReps">Repeticiones</label>
+            <input id="editReps" required>
+          </div>
+          <div class="field">
+            <label for="editRest">Descanso sugerido</label>
+            <select id="editRest">
+              <option value="60">60 s</option>
+              <option value="90">90 s</option>
+              <option value="150">2:30</option>
+              <option value="180">3:00</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editMuscles">Musculos</label>
+            <input id="editMuscles">
+          </div>
+          <div class="field wide">
+            <label for="editNotes">Indicaciones</label>
+            <textarea id="editNotes"></textarea>
+          </div>
+          <div class="field wide">
+            <label for="editMedia">GIF URL</label>
+            <input id="editMedia" type="url" placeholder="https://...gif">
+          </div>
+          <button type="submit" class="text-btn primary">Guardar cambios</button>
+          <button type="button" class="text-btn" id="addExerciseBtn">Duplicar como nuevo</button>
+          <button type="button" class="text-btn danger" id="deleteExerciseBtn">Eliminar ejercicio</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const starterRoutine = [
+      {
+        id: "d1",
+        title: "Dia 1",
+        subtitle: "Pecho + Espalda + Biceps",
+        color: "#38bdf8",
+        exercises: [
+          ex("d1-1", "Press plano con barra", "4", "6-8", 150, "Pecho, triceps, hombro anterior", "press", "Espalda firme en el banco, pies apoyados y barra controlada hasta el pecho."),
+          ex("d1-2", "Press inclinado con mancuernas", "3", "8-10", 150, "Pecho superior, triceps", "press", "Inclina el banco sin exagerar y busca recorrido simetrico."),
+          ex("d1-3", "Pec Deck", "3", "10-12", 75, "Pecho", "fly", "Junta los brazos sin despegar la espalda del respaldo."),
+          ex("d1-4", "Dominadas o jalon al pecho", "4", "8-10", 150, "Dorsales, biceps", "pull", "Lleva los codos hacia abajo y evita tirar con el cuello."),
+          ex("d1-5", "Remo T o remo con apoyo al pecho", "3", "8-10", 150, "Espalda media, dorsales", "row", "Pecho apoyado, pausa breve al contraer."),
+          ex("d1-6", "Remo sentado en polea", "3", "10-12", 90, "Espalda media", "row", "Tira hacia el abdomen y mantene el torso estable."),
+          ex("d1-7", "Curl con barra EZ", "3", "8-10", 75, "Biceps", "curl", "Codos fijos al costado y bajada controlada."),
+          ex("d1-8", "Curl martillo", "3", "10-12", 75, "Biceps, braquial", "curl", "Munecas neutras y sin balancear el torso.")
+        ]
+      },
+      {
+        id: "d2",
+        title: "Dia 2",
+        subtitle: "Piernas + Abdominales",
+        color: "#22c55e",
+        exercises: [
+          ex("d2-1", "Sentadilla libre", "4", "6-8", 180, "Cuadriceps, gluteos, core", "squat", "Barra estable, rodillas siguiendo la linea de los pies."),
+          ex("d2-2", "Prensa 45 grados", "4", "10", 150, "Cuadriceps, gluteos", "leg", "Baja con control y no bloquees fuerte las rodillas arriba."),
+          ex("d2-3", "Extension de cuadriceps", "3", "12", 75, "Cuadriceps", "leg", "Subi con fuerza, pausa arriba y baja lento."),
+          ex("d2-4", "Curl femoral acostado", "3", "10-12", 75, "Isquiotibiales", "leg", "Cadera pegada al banco durante todo el recorrido."),
+          ex("d2-5", "Peso muerto rumano", "3", "8-10", 150, "Isquiotibiales, gluteos, espalda baja", "hinge", "Bisagra de cadera, espalda neutra y barra cerca del cuerpo."),
+          ex("d2-6", "Gemelos de pie", "4", "15", 60, "Pantorrillas", "calf", "Recorrido completo: estira abajo y subi hasta puntas."),
+          ex("d2-7", "Elevacion de piernas", "3", "12-15", 60, "Abdominales", "abs", "Evita balancearte; sube con abdomen, no con impulso."),
+          ex("d2-8", "Crunch en polea", "3", "12-15", 60, "Abdominales", "abs", "Redondea el torso y apreta el abdomen al final."),
+          ex("d2-9", "Plancha", "3", "30-60 s", 60, "Core", "plank", "Cuerpo en linea, gluteos firmes y respiracion constante.")
+        ]
+      },
+      {
+        id: "d3",
+        title: "Dia 3",
+        subtitle: "Pecho + Hombros + Triceps",
+        color: "#f97316",
+        exercises: [
+          ex("d3-1", "Press inclinado maquina o mancuernas", "3", "8-10", 150, "Pecho superior, triceps", "press", "Controla la bajada y no pierdas tension al extender."),
+          ex("d3-2", "Pec Deck", "3", "12", 75, "Pecho", "fly", "Movimiento amplio sin rebotar atras."),
+          ex("d3-3", "Press militar en maquina", "4", "8", 150, "Hombros, triceps", "shoulder", "Empuja vertical, abdomen firme y cuello relajado."),
+          ex("d3-4", "Elevaciones laterales", "4", "12-15", 75, "Deltoide lateral", "raise", "Subi hasta linea de hombros con codos apenas flexionados."),
+          ex("d3-5", "Pajaros deltoide posterior", "3", "12-15", 75, "Deltoide posterior", "rear", "Torso inclinado y brazos abriendo hacia afuera."),
+          ex("d3-6", "Press frances con barra EZ", "3", "8-10", 90, "Triceps", "triceps", "Codos apuntando arriba y bajada lenta."),
+          ex("d3-7", "Triceps en polea con barra", "3", "10-12", 75, "Triceps", "triceps", "Codos pegados al cuerpo y extension completa."),
+          ex("d3-8", "Extension con cuerda sobre la cabeza", "3", "10-12", 75, "Triceps", "triceps", "Estira bien arriba y separa la cuerda al final.")
+        ]
+      }
+    ];
+
+    const patterns = {
+      press: "Press horizontal",
+      fly: "Apertura / Pec Deck",
+      pull: "Jalon / Dominada",
+      row: "Remo",
+      squat: "Sentadilla",
+      leg: "Pierna en maquina",
+      hinge: "Bisagra / Rumano",
+      calf: "Gemelos",
+      abs: "Abdominal",
+      plank: "Plancha",
+      shoulder: "Press hombro",
+      raise: "Elevacion lateral",
+      rear: "Deltoide posterior",
+      curl: "Curl biceps",
+      triceps: "Triceps"
+    };
+
+    const exerciseMedia = {
+      "d1-1": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Bench-Press.gif",
+      "d1-2": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Incline-Dumbbell-Press.gif",
+      "d1-3": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Pec-Deck-Fly.gif",
+      "d1-4": "https://vitruve.fit/wp-content/uploads/2021/11/vitruvs.gif",
+      "d1-5": "https://fitcron.com/wp-content/uploads/2021/04/11941301-Lever-Lying-T-bar-Row_Back_720.gif",
+      "d1-6": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Seated-Cable-Row.gif",
+      "d1-7": "https://fitcron.com/wp-content/uploads/2021/04/04471301-EZ-Barbell-Curl_Upper-Arms_720.gif",
+      "d1-8": "https://fitcron.com/wp-content/uploads/2021/04/02981301-Dumbbell-Cross-Body-Hammer-Curl_Forearms_720.gif",
+      "d2-1": "https://fitnessprogramer.com/wp-content/uploads/2021/02/BARBELL-SQUAT.gif",
+      "d2-2": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Leg-Press.gif",
+      "d2-3": "https://fitnessprogramer.com/wp-content/uploads/2021/02/LEG-EXTENSION.gif",
+      "d2-4": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Lying-Leg-Curl.gif",
+      "d2-5": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Romanian-Deadlift.gif",
+      "d2-6": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Standing-Calf-Raises.gif",
+      "d2-7": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Hanging-Leg-Raise.gif",
+      "d2-8": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Cable-Crunch.gif",
+      "d2-9": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Plank.gif",
+      "d3-1": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Incline-Dumbbell-Press.gif",
+      "d3-2": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Pec-Deck-Fly.gif",
+      "d3-3": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Lever-Shoulder-Press.gif",
+      "d3-4": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lateral-Raise.gif",
+      "d3-5": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Bent-Over-Dumbbell-Rear-Delt-Raise.gif",
+      "d3-6": "https://fitnessprogramer.com/wp-content/uploads/2021/02/EZ-Bar-Lying-Triceps-Extension.gif",
+      "d3-7": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Cable-Pushdown.gif",
+      "d3-8": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Cable-Overhead-Triceps-Extension.gif"
+    };
+
+    function ex(id, name, sets, reps, rest, muscles, pattern, notes) {
+      return { id, name, sets, reps, rest, muscles, pattern, notes };
+    }
+
+    const storagePrefix = "gymRoutineAppV2:";
+    const store = {
+      routine: load("routine", starterRoutine),
+      done: load("done", {}),
+      logs: load("logs", {}),
+      sessions: load("sessions", []),
+      activeDay: load("activeDay", "d1"),
+      selected: load("selected", "d1-1"),
+      view: load("view", "routine"),
+      calendarMonth: load("calendarMonth", monthKey(new Date()))
+    };
+
+    let timer = { total: 0, left: 0, interval: null };
+
+    const els = {
+      dayTabs: document.getElementById("dayTabs"),
+      stats: document.getElementById("stats"),
+      list: document.getElementById("exerciseList"),
+      progress: document.getElementById("progressBar"),
+      detail: document.getElementById("detailPanel"),
+      timer: document.getElementById("timerDisplay"),
+      timerMode: document.getElementById("timerMode"),
+      editor: document.getElementById("editorModal"),
+      layout: document.getElementById("appLayout"),
+      finish: document.getElementById("finishWorkoutBtn"),
+      resetDay: document.getElementById("resetDayBtn"),
+      openEditor: document.getElementById("openEditorBtn")
+    };
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(storagePrefix + key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    function save() {
+      localStorage.setItem(storagePrefix + "routine", JSON.stringify(store.routine));
+      localStorage.setItem(storagePrefix + "done", JSON.stringify(store.done));
+      localStorage.setItem(storagePrefix + "logs", JSON.stringify(store.logs));
+      localStorage.setItem(storagePrefix + "sessions", JSON.stringify(store.sessions));
+      localStorage.setItem(storagePrefix + "activeDay", JSON.stringify(store.activeDay));
+      localStorage.setItem(storagePrefix + "selected", JSON.stringify(store.selected));
+      localStorage.setItem(storagePrefix + "view", JSON.stringify(store.view));
+      localStorage.setItem(storagePrefix + "calendarMonth", JSON.stringify(store.calendarMonth));
+    }
+
+    function activeDay() {
+      return store.routine.find(day => day.id === store.activeDay) || store.routine[0];
+    }
+
+    function selectedExercise() {
+      return store.routine.flatMap(day => day.exercises).find(item => item.id === store.selected) || activeDay().exercises[0];
+    }
+
+    function render() {
+      const day = activeDay();
+      if (store.view !== "history" && !day.exercises.some(item => item.id === store.selected)) {
+        store.selected = day.exercises[0]?.id;
+      }
+      els.layout.classList.toggle("history-mode", store.view === "history");
+      els.finish.style.display = store.view === "history" ? "none" : "";
+      els.resetDay.style.display = store.view === "history" ? "none" : "";
+      els.openEditor.style.display = store.view === "history" ? "none" : "";
+      renderTabs();
+      if (store.view === "history") {
+        renderHistory();
+      } else {
+        renderStats();
+        renderList();
+        renderDetail();
+      }
+      save();
+    }
+
+    function renderTabs() {
+      const routineTabs = store.routine.map(day => `
+        <button class="tab ${store.view !== "history" && day.id === store.activeDay ? "active" : ""}" data-day="${day.id}" style="--day:${day.color}">
+          <strong>${day.title}</strong>
+          <span>${day.subtitle}</span>
+        </button>
+      `).join("");
+      els.dayTabs.innerHTML = `${routineTabs}
+        <button class="tab ${store.view === "history" ? "active" : ""}" data-history="true">
+          <strong>Calendario</strong>
+          <span>Historial mensual</span>
+        </button>
+      `;
+      document.querySelectorAll("[data-day]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          store.view = "routine";
+          store.activeDay = btn.dataset.day;
+          store.selected = activeDay().exercises[0]?.id;
+          render();
+        });
+      });
+      document.querySelector("[data-history]").addEventListener("click", () => {
+        store.view = "history";
+        render();
+      });
+    }
+
+    function renderStats() {
+      const day = activeDay();
+      const doneCount = day.exercises.filter(item => store.done[item.id]).length;
+      const totalSets = day.exercises.reduce((sum, item) => sum + (parseInt(item.sets, 10) || 0), 0);
+      const heavy = day.exercises.filter(item => item.rest >= 150).length;
+      const logs = Object.values(store.logs).flat();
+      els.progress.style.width = `${day.exercises.length ? Math.round(doneCount / day.exercises.length * 100) : 0}%`;
+      els.stats.innerHTML = [
+        ["Progreso", `${doneCount}/${day.exercises.length}`],
+        ["Series", totalSets],
+        ["Pesados", heavy],
+        ["Registros", logs.length]
+      ].map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`).join("");
+    }
+
+    function renderHistory() {
+      const monthDate = parseMonth(store.calendarMonth);
+      const monthSessions = store.sessions
+        .filter(session => session.date.startsWith(store.calendarMonth))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const weekSessions = store.sessions.filter(session => isCurrentWeek(session.date));
+      const completed = monthSessions.filter(session => session.completed === session.total && session.total > 0).length;
+      const byDay = Object.groupBy ? Object.groupBy(monthSessions, session => session.date) : groupByDate(monthSessions);
+      els.progress.style.width = "0%";
+      els.stats.innerHTML = [
+        ["Entrenos mes", monthSessions.length],
+        ["Semana actual", weekSessions.length],
+        ["Completos", completed],
+        ["Ultimo", monthSessions[0] ? shortDate(monthSessions[0].date) : "-"]
+      ].map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`).join("");
+      els.list.innerHTML = `
+        <div class="history-view">
+          <div class="calendar-head">
+            <button class="icon-btn" id="prevMonthBtn" title="Mes anterior">‹</button>
+            <h2>${monthDate.toLocaleDateString("es-AR", { month: "long", year: "numeric" })}</h2>
+            <div class="calendar-actions">
+              <button class="icon-btn" id="nextMonthBtn" title="Mes siguiente">›</button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            ${["Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"].map(day => `<div class="weekday">${day}</div>`).join("")}
+            ${renderCalendarDays(monthDate, byDay)}
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Sesiones</h2><span class="pill">${monthSessions.length}</span></div>
+            <div class="panel-body session-list">
+              ${monthSessions.length ? monthSessions.map(renderSessionRow).join("") : `<div class="mini">Todavia no hay entrenamientos guardados este mes.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("prevMonthBtn").addEventListener("click", () => shiftMonth(-1));
+      document.getElementById("nextMonthBtn").addEventListener("click", () => shiftMonth(1));
+    }
+
+    function renderList() {
+      const day = activeDay();
+      els.list.innerHTML = day.exercises.map((item, index) => `
+        <article class="exercise-card ${item.id === store.selected ? "selected" : ""} ${store.done[item.id] ? "done" : ""}" data-select="${item.id}">
+          ${renderFigure(item)}
+          <div class="exercise-main">
+            <h2>${index + 1}. ${escapeHtml(item.name)}</h2>
+            <div class="meta-row">
+              <span class="pill">${item.sets} x ${item.reps}</span>
+              <span class="pill">${formatTime(item.rest)}</span>
+              <span class="pill">${patterns[item.pattern] || "Movimiento"}</span>
+            </div>
+            <div class="muscles">${escapeHtml(item.muscles)}</div>
+          </div>
+          <div class="card-actions">
+            <button class="check ${store.done[item.id] ? "done" : ""}" data-done="${item.id}" title="Marcar completado">${store.done[item.id] ? "✓" : ""}</button>
+            <button class="text-btn" data-start="${item.rest}" title="Iniciar descanso">Descanso</button>
+            <button class="text-btn" data-edit="${item.id}" title="Editar ejercicio">Editar</button>
+          </div>
+        </article>
+      `).join("");
+
+      document.querySelectorAll("[data-select]").forEach(card => {
+        card.addEventListener("click", event => {
+          if (event.target.closest("button")) return;
+          store.selected = card.dataset.select;
+          render();
+        });
+      });
+      document.querySelectorAll("[data-done]").forEach(btn => {
+        btn.addEventListener("click", event => {
+          event.stopPropagation();
+          const id = btn.dataset.done;
+          store.done[id] = !store.done[id];
+          if (store.done[id]) startTimer(selectedExerciseById(id).rest);
+          render();
+        });
+      });
+      document.querySelectorAll("[data-start]").forEach(btn => {
+        btn.addEventListener("click", event => {
+          event.stopPropagation();
+          startTimer(Number(btn.dataset.start));
+        });
+      });
+      document.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", event => {
+          event.stopPropagation();
+          openEditor(btn.dataset.edit);
+        });
+      });
+    }
+
+    function renderDetail() {
+      const item = selectedExercise();
+      const logs = store.logs[item.id] || [];
+      const latest = logs[logs.length - 1];
+      const maxWeight = logs.reduce((max, log) => Math.max(max, Number(log.weight) || 0), 0);
+      els.detail.innerHTML = `
+        <div class="panel-head">
+          <h2>Ficha tecnica</h2>
+          <span class="pill">${patterns[item.pattern] || "Visual"}</span>
+        </div>
+        <div class="panel-body">
+          ${renderFigure(item, "", "detail-figure")}
+          <h3 class="detail-title">${escapeHtml(item.name)}</h3>
+          <p class="notes">${escapeHtml(item.notes)}</p>
+          <div class="detail-grid">
+            <div class="mini"><span>Objetivo</span><strong>${item.sets} x ${item.reps}</strong></div>
+            <div class="mini"><span>Descanso</span><strong>${formatTime(item.rest)}</strong></div>
+            <div class="mini"><span>Ultimo peso</span><strong>${latest ? latest.weight + " kg" : "Sin dato"}</strong></div>
+            <div class="mini"><span>Mejor peso</span><strong>${maxWeight ? maxWeight + " kg" : "Sin dato"}</strong></div>
+          </div>
+          <form class="log-form" id="logForm">
+            <div class="field"><label>Peso kg</label><input id="logWeight" type="number" step="0.5" min="0" placeholder="70"></div>
+            <div class="field"><label>Reps</label><input id="logReps" type="number" min="0" placeholder="8"></div>
+            <div class="field"><label>Serie</label><input id="logSet" type="number" min="1" placeholder="1"></div>
+            <button class="text-btn primary" type="submit">Registrar</button>
+          </form>
+          ${renderChart(logs)}
+          ${renderLogTable(logs)}
+        </div>
+      `;
+      document.getElementById("logForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const weight = document.getElementById("logWeight").value;
+        const reps = document.getElementById("logReps").value;
+        const set = document.getElementById("logSet").value;
+        if (!weight && !reps) return;
+        const entry = {
+          date: new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }),
+          week: weekKey(),
+          weight,
+          reps,
+          set
+        };
+        store.logs[item.id] = [...(store.logs[item.id] || []), entry].slice(-30);
+        render();
+      });
+    }
+
+    function renderChart(logs) {
+      const recent = logs.slice(-6);
+      if (!recent.length) return `<div class="mini" style="margin-top:12px;color:var(--muted)">Todavia no hay registros para graficar.</div>`;
+      const max = Math.max(...recent.map(log => Number(log.weight) || 0), 1);
+      return `
+        <div class="chart">
+          ${recent.map(log => `<div class="bar" style="height:${Math.max(8, (Number(log.weight) || 0) / max * 100)}%"><span>${log.weight || 0}kg</span></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderLogTable(logs) {
+      if (!logs.length) return "";
+      return `
+        <table class="log-table">
+          <thead><tr><th>Fecha</th><th>Semana</th><th>Serie</th><th>Kg</th><th>Reps</th></tr></thead>
+          <tbody>${logs.slice(-6).reverse().map(log => `<tr><td>${log.date}</td><td>${log.week}</td><td>${log.set || "-"}</td><td>${log.weight || "-"}</td><td>${log.reps || "-"}</td></tr>`).join("")}</tbody>
+        </table>
+      `;
+    }
+
+    function selectedExerciseById(id) {
+      return store.routine.flatMap(day => day.exercises).find(item => item.id === id);
+    }
+
+    function startTimer(seconds) {
+      timer.total = seconds;
+      timer.left = seconds;
+      clearInterval(timer.interval);
+      updateTimer();
+      timer.interval = setInterval(() => {
+        timer.left -= 1;
+        updateTimer();
+        if (timer.left <= 0) {
+          clearInterval(timer.interval);
+          timer.interval = null;
+          els.timerMode.textContent = "Terminado";
+        }
+      }, 1000);
+    }
+
+    function updateTimer() {
+      els.timer.textContent = formatClock(timer.left);
+      els.timerMode.textContent = timer.left > 0 ? "Corriendo" : "Listo";
+    }
+
+    document.querySelectorAll("[data-rest]").forEach(btn => {
+      btn.addEventListener("click", () => startTimer(Number(btn.dataset.rest)));
+    });
+
+    document.getElementById("finishWorkoutBtn").addEventListener("click", () => {
+      const day = activeDay();
+      const today = dateKey(new Date());
+      const doneCount = day.exercises.filter(item => store.done[item.id]).length;
+      const existingIndex = store.sessions.findIndex(session => session.date === today && session.dayId === day.id);
+      if (existingIndex !== -1 && !confirm("Ya guardaste esta rutina hoy. Queres actualizarla?")) return;
+      const session = {
+        id: existingIndex !== -1 ? store.sessions[existingIndex].id : `session-${Date.now()}`,
+        date: today,
+        dayId: day.id,
+        dayTitle: day.title,
+        daySubtitle: day.subtitle,
+        color: day.color,
+        completed: doneCount,
+        total: day.exercises.length,
+        exercises: day.exercises.map((item, index) => ({
+          id: item.id,
+          number: index + 1,
+          name: item.name,
+          done: Boolean(store.done[item.id])
+        }))
+      };
+      if (existingIndex !== -1) store.sessions[existingIndex] = session;
+      else store.sessions.push(session);
+      store.view = "history";
+      store.calendarMonth = monthKey(new Date());
+      render();
+    });
+
+    document.getElementById("resetDayBtn").addEventListener("click", () => {
+      activeDay().exercises.forEach(item => delete store.done[item.id]);
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const data = JSON.stringify({ routine: store.routine, logs: store.logs, sessions: store.sessions }, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "progreso-rutina-gym.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.routine)) throw new Error("Archivo invalido");
+          store.routine = data.routine;
+          store.logs = data.logs || {};
+          store.sessions = data.sessions || [];
+          store.done = {};
+          store.activeDay = store.routine[0]?.id || "d1";
+          store.selected = store.routine[0]?.exercises[0]?.id || "";
+          store.view = "routine";
+          save();
+          render();
+        } catch {
+          alert("No pude importar ese archivo.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("openEditorBtn").addEventListener("click", () => openEditor(selectedExercise().id));
+    document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
+    els.editor.addEventListener("click", event => {
+      if (event.target === els.editor) closeEditor();
+    });
+
+    function openEditor(id) {
+      const item = selectedExerciseById(id) || selectedExercise();
+      const day = store.routine.find(group => group.exercises.some(exercise => exercise.id === item.id)) || activeDay();
+      document.getElementById("editDay").innerHTML = store.routine.map(group => `<option value="${group.id}">${group.title} - ${group.subtitle}</option>`).join("");
+      document.getElementById("editPattern").innerHTML = Object.entries(patterns).map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
+      document.getElementById("editId").value = item.id;
+      document.getElementById("editDay").value = day.id;
+      document.getElementById("editOrder").value = Math.max(1, day.exercises.findIndex(exercise => exercise.id === item.id) + 1);
+      document.getElementById("editPattern").value = item.pattern;
+      document.getElementById("editName").value = item.name;
+      document.getElementById("editSets").value = item.sets;
+      document.getElementById("editReps").value = item.reps;
+      document.getElementById("editRest").value = item.rest;
+      document.getElementById("editMuscles").value = item.muscles;
+      document.getElementById("editNotes").value = item.notes;
+      document.getElementById("editMedia").value = item.media || exerciseMedia[item.id] || "";
+      updateOrderLimit();
+      els.editor.classList.add("open");
+      els.editor.setAttribute("aria-hidden", "false");
+    }
+
+    function closeEditor() {
+      els.editor.classList.remove("open");
+      els.editor.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("editorForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const id = document.getElementById("editId").value;
+      const updated = readEditor(id);
+      const target = store.routine.find(day => day.id === document.getElementById("editDay").value);
+      const source = findExerciseLocation(id);
+      if (source) source.day.exercises.splice(source.index, 1);
+      target.exercises.splice(readOrderIndex(target), 0, updated);
+      store.activeDay = target.id;
+      store.selected = updated.id;
+      closeEditor();
+      render();
+    });
+
+    document.getElementById("addExerciseBtn").addEventListener("click", () => {
+      const id = `custom-${Date.now()}`;
+      const item = readEditor(id);
+      const target = store.routine.find(day => day.id === document.getElementById("editDay").value);
+      target.exercises.splice(readOrderIndex(target), 0, item);
+      store.activeDay = target.id;
+      store.selected = item.id;
+      closeEditor();
+      render();
+    });
+
+    document.getElementById("editDay").addEventListener("change", updateOrderLimit);
+
+    document.getElementById("deleteExerciseBtn").addEventListener("click", () => {
+      const id = document.getElementById("editId").value;
+      const source = findExerciseLocation(id);
+      if (!source) return;
+      const item = source.day.exercises[source.index];
+      const ok = confirm(`Eliminar "${item.name}" de ${source.day.title}?`);
+      if (!ok) return;
+      source.day.exercises.splice(source.index, 1);
+      delete store.done[id];
+      delete store.logs[id];
+      store.activeDay = source.day.id;
+      store.selected = source.day.exercises[Math.min(source.index, source.day.exercises.length - 1)]?.id || source.day.exercises[0]?.id || "";
+      closeEditor();
+      render();
+    });
+
+    function readEditor(id) {
+      return {
+        id,
+        name: document.getElementById("editName").value.trim(),
+        sets: document.getElementById("editSets").value.trim(),
+        reps: document.getElementById("editReps").value.trim(),
+        rest: Number(document.getElementById("editRest").value),
+        muscles: document.getElementById("editMuscles").value.trim(),
+        pattern: document.getElementById("editPattern").value,
+        notes: document.getElementById("editNotes").value.trim(),
+        media: document.getElementById("editMedia").value.trim()
+      };
+    }
+
+    function findExerciseLocation(id) {
+      for (const day of store.routine) {
+        const index = day.exercises.findIndex(item => item.id === id);
+        if (index !== -1) return { day, index };
+      }
+      return null;
+    }
+
+    function updateOrderLimit() {
+      const target = store.routine.find(day => day.id === document.getElementById("editDay").value);
+      const input = document.getElementById("editOrder");
+      const currentId = document.getElementById("editId").value;
+      const alreadyInTarget = target?.exercises.some(item => item.id === currentId);
+      const max = Math.max(1, (target?.exercises.length || 0) + (alreadyInTarget ? 0 : 1));
+      input.max = max;
+      input.placeholder = `1-${max}`;
+      input.value = Math.min(Math.max(Number(input.value) || 1, 1), max);
+    }
+
+    function readOrderIndex(target) {
+      const max = target.exercises.length + 1;
+      const number = Number(document.getElementById("editOrder").value) || max;
+      return Math.min(Math.max(number, 1), max) - 1;
+    }
+
+    function renderFigure(item, style = "", extraClass = "") {
+      const media = item.media || exerciseMedia[item.id];
+      const fallback = figure(item.pattern);
+      const classes = `figure ${extraClass}`.trim();
+      if (!media) return `<div class="${classes}" style="${style}">${fallback}</div>`;
+      return `
+        <div class="${classes} with-media" style="${style}">
+          <img class="exercise-media" src="${media}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="const box=this.parentElement; const fallback=this.nextElementSibling.content.cloneNode(true); this.remove(); box.classList.remove('with-media'); box.appendChild(fallback);">
+          <template>${fallback}</template>
+        </div>
+      `;
+    }
+
+    function figure(pattern) {
+      const cls = {
+        press: "motion-press", fly: "motion-fly", pull: "motion-pull", row: "motion-row",
+        squat: "motion-squat", leg: "motion-leg", hinge: "motion-hinge", calf: "motion-calf",
+        abs: "motion-abs", plank: "motion-abs", shoulder: "motion-press", raise: "motion-raise",
+        rear: "motion-fly", curl: "motion-curl", triceps: "motion-triceps"
+      }[pattern] || "motion-press";
+      if (pattern === "squat") return squatFigure(cls);
+      if (pattern === "leg") return legFigure(cls);
+      if (pattern === "hinge") return hingeFigure(cls);
+      if (pattern === "abs" || pattern === "plank") return absFigure(cls, pattern);
+      return upperFigure(cls, pattern);
+    }
+
+    function upperFigure(cls, pattern) {
+      const overhead = pattern === "shoulder" || pattern === "triceps";
+      const cable = pattern === "pull" || pattern === "row" || pattern === "triceps";
+      return `
+        <svg class="person ${cls}" viewBox="0 0 120 100" aria-label="Movimiento animado">
+          ${cable ? '<path class="machine" d="M15 12 H105 M100 12 V90 M20 12 V90"/><path class="cable" d="M60 12 L60 45"/>' : ''}
+          <circle class="skin" cx="60" cy="24" r="8"/>
+          <path class="body" d="M60 34 L60 62"/>
+          <path class="shorts" d="M50 62 H70 L66 80 H54 Z"/>
+          <path class="limb" d="M55 80 L48 94 M65 80 L72 94"/>
+          <g class="arms">
+            ${overhead ? '<path class="limb" d="M56 42 L50 25 M64 42 L70 25"/><path class="bar" d="M42 22 H78"/>' : ''}
+            ${!overhead && pattern !== "curl" ? '<path class="limb" d="M55 43 L34 54 M65 43 L86 54"/><path class="bar" d="M27 54 H93"/>' : ''}
+            ${pattern === "curl" ? '<path class="limb" d="M54 43 L47 66 M66 43 L73 66"/><g class="forearms"><path class="limb" d="M47 66 L43 82 M73 66 L77 82"/><path class="bar" d="M37 82 H83"/></g>' : ''}
+            ${pattern === "triceps" ? '<g class="forearms"><path class="limb" d="M50 25 L48 50 M70 25 L72 50"/><path class="bar" d="M43 50 H77"/></g>' : ''}
+          </g>
+          <circle class="weight" cx="24" cy="54" r="6"/><circle class="weight" cx="96" cy="54" r="6"/>
+        </svg>`;
+    }
+
+    function squatFigure(cls) {
+      return `
+        <svg class="person ${cls}" viewBox="0 0 120 100" aria-label="Sentadilla animada">
+          <g class="body-group">
+            <circle class="skin" cx="60" cy="18" r="8"/>
+            <path class="bar" d="M28 31 H92"/><circle class="weight" cx="23" cy="31" r="7"/><circle class="weight" cx="97" cy="31" r="7"/>
+            <path class="body" d="M60 28 L60 58"/>
+            <path class="limb" d="M54 43 L38 42 M66 43 L82 42"/>
+            <path class="shorts" d="M50 58 H70 L66 70 H54 Z"/>
+            <path class="limb legs" d="M55 69 L45 87 L32 90 M65 69 L75 87 L88 90"/>
+          </g>
+        </svg>`;
+    }
+
+    function legFigure(cls) {
+      return `
+        <svg class="person ${cls}" viewBox="0 0 120 100" aria-label="Pierna animada">
+          <path class="machine" d="M18 80 H100 M30 80 L48 38 M80 80 L98 38"/>
+          <circle class="skin" cx="50" cy="31" r="8"/>
+          <path class="body" d="M52 40 L68 63"/>
+          <path class="shorts" d="M62 61 H78 L75 74 H64 Z"/>
+          <g class="legs"><path class="limb" d="M70 72 L88 72 L100 62"/><circle class="weight" cx="104" cy="60" r="7"/></g>
+          <path class="limb" d="M57 47 L42 61"/>
+        </svg>`;
+    }
+
+    function hingeFigure(cls) {
+      return `
+        <svg class="person ${cls}" viewBox="0 0 120 100" aria-label="Peso muerto rumano animado">
+          <g class="body-group">
+            <circle class="skin" cx="55" cy="23" r="8"/>
+            <path class="body" d="M57 33 L66 60"/>
+            <path class="shorts" d="M57 60 H76 L72 72 H60 Z"/>
+            <path class="limb" d="M61 72 L51 92 M70 72 L82 92"/>
+            <path class="limb arms" d="M63 45 L47 72 M70 45 L79 72"/>
+            <path class="bar" d="M34 74 H92"/><circle class="weight" cx="30" cy="74" r="7"/><circle class="weight" cx="96" cy="74" r="7"/>
+          </g>
+        </svg>`;
+    }
+
+    function absFigure(cls, pattern) {
+      if (pattern === "plank") {
+        return `
+          <svg class="person motion-abs" viewBox="0 0 120 100" aria-label="Plancha animada">
+            <g class="body-group">
+              <circle class="skin" cx="28" cy="56" r="7"/>
+              <path class="body" d="M36 59 L76 62"/>
+              <path class="shorts" d="M75 58 H91 L91 70 H75 Z"/>
+              <path class="limb" d="M39 65 L25 78 M86 69 L104 79"/>
+            </g>
+          </svg>`;
+      }
+      return `
+        <svg class="person ${cls}" viewBox="0 0 120 100" aria-label="Abdominal animado">
+          <path class="bench" d="M20 78 H100 V84 H20 Z"/>
+          <g class="body-group">
+            <circle class="skin" cx="43" cy="50" r="8"/>
+            <path class="body" d="M50 57 L76 72"/>
+            <path class="shorts" d="M74 68 H91 L88 80 H75 Z"/>
+            <path class="limb legs" d="M88 74 L104 58"/>
+            <path class="limb" d="M48 58 L37 71"/>
+          </g>
+        </svg>`;
+    }
+
+    function formatClock(seconds) {
+      const safe = Math.max(0, seconds);
+      const min = String(Math.floor(safe / 60)).padStart(2, "0");
+      const sec = String(safe % 60).padStart(2, "0");
+      return `${min}:${sec}`;
+    }
+
+    function formatTime(seconds) {
+      if (seconds >= 60) {
+        const min = Math.floor(seconds / 60);
+        const sec = seconds % 60;
+        return sec ? `${min}:${String(sec).padStart(2, "0")} min` : `${min} min`;
+      }
+      return `${seconds} s`;
+    }
+
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function monthKey(date) {
+      return dateKey(date).slice(0, 7);
+    }
+
+    function parseMonth(key) {
+      const [year, month] = key.split("-").map(Number);
+      return new Date(year, month - 1, 1);
+    }
+
+    function shiftMonth(delta) {
+      const current = parseMonth(store.calendarMonth);
+      current.setMonth(current.getMonth() + delta);
+      store.calendarMonth = monthKey(current);
+      render();
+    }
+
+    function renderCalendarDays(monthDate, sessionsByDate) {
+      const year = monthDate.getFullYear();
+      const month = monthDate.getMonth();
+      const first = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const leading = (first.getDay() + 6) % 7;
+      const cells = [];
+      for (let i = 0; i < leading; i += 1) cells.push(`<div class="calendar-day empty"></div>`);
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const key = dateKey(new Date(year, month, day));
+        const sessions = sessionsByDate[key] || [];
+        cells.push(`
+          <div class="calendar-day">
+            <div class="day-number">${day}</div>
+            ${sessions.map(session => `<div class="session-chip" style="border-color:${session.color || "rgba(255,255,255,.1)"}">${escapeHtml(session.dayTitle)} · ${session.completed}/${session.total}</div>`).join("")}
+          </div>
+        `);
+      }
+      return cells.join("");
+    }
+
+    function renderSessionRow(session) {
+      return `
+        <article class="session-row">
+          <div>
+            <h3>${shortDate(session.date)} · ${escapeHtml(session.dayTitle)} - ${escapeHtml(session.daySubtitle)}</h3>
+            <p>${session.completed}/${session.total} ejercicios completados</p>
+          </div>
+          <span class="pill">${session.completed === session.total ? "Completo" : "Parcial"}</span>
+        </article>
+      `;
+    }
+
+    function groupByDate(sessions) {
+      return sessions.reduce((acc, session) => {
+        acc[session.date] = acc[session.date] || [];
+        acc[session.date].push(session);
+        return acc;
+      }, {});
+    }
+
+    function shortDate(key) {
+      const [year, month, day] = key.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" });
+    }
+
+    function isCurrentWeek(key) {
+      const [year, month, day] = key.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      const now = new Date();
+      const start = new Date(now);
+      start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 7);
+      return date >= start && date < end;
+    }
+
+    function weekKey() {
+      const now = new Date();
+      const first = new Date(now.getFullYear(), 0, 1);
+      const week = Math.ceil((((now - first) / 86400000) + first.getDay() + 1) / 7);
+      return `S${week}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    render();
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
