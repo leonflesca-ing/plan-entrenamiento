@@ -69,6 +69,7 @@
       align-items: center;
       flex-wrap: wrap;
       justify-content: flex-end;
+      position: relative;
     }
 
     .icon-btn, .text-btn {
@@ -104,6 +105,34 @@
     .text-btn.danger {
       border-color: rgba(239, 68, 68, .55);
       color: #fecaca;
+    }
+
+    .menu-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(240px, calc(100vw - 24px));
+      border: 1px solid var(--line);
+      background: #151a21;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 8px;
+      display: none;
+      z-index: 12;
+    }
+
+    .menu-popover.open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .menu-popover .text-btn {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    #menuBtn {
+      display: none;
     }
 
     .layout {
@@ -403,6 +432,23 @@
       justify-items: end;
     }
 
+    .quick-log {
+      grid-column: 2 / 4;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .quick-log input {
+      min-height: 40px;
+    }
+
+    .quick-log button {
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
     .check {
       width: 38px;
       height: 38px;
@@ -683,9 +729,46 @@
 
     @media (max-width: 680px) {
       .app { padding: 12px; }
-      .topbar { grid-template-columns: 1fr; }
-      .top-actions { justify-content: flex-start; }
-      .tabs { grid-template-columns: 1fr; }
+      .topbar {
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .brand h1 { font-size: 1.28rem; }
+      .top-actions {
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .top-actions > .text-btn:not(#finishWorkoutBtn), .top-actions > #importFile {
+        display: none;
+      }
+      #finishWorkoutBtn {
+        min-height: 38px;
+        padding: 0 10px;
+      }
+      #menuBtn {
+        display: inline-flex;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab {
+        min-width: 82px;
+        min-height: 44px;
+        padding: 8px 10px;
+        text-align: center;
+      }
+      .tab strong {
+        font-size: .92rem;
+        margin: 0;
+      }
+      .tab span { display: none; }
       .stats { grid-template-columns: 1fr 1fr; }
       .exercise-card {
         grid-template-columns: 116px 1fr;
@@ -701,6 +784,14 @@
         justify-items: stretch;
       }
       .card-actions .check { justify-self: start; }
+      .quick-log {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .quick-log button {
+        grid-column: 1 / -1;
+      }
+      .side { display: none; }
       .log-form { grid-template-columns: 1fr 1fr; }
       .log-form button { grid-column: 1 / -1; }
       .editor-grid { grid-template-columns: 1fr; }
@@ -715,12 +806,19 @@
         <h1>Plan de Entrenamiento</h1>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="menuBtn" title="Menu">⋯</button>
         <button class="text-btn" id="exportBtn" title="Descargar progreso">Exportar</button>
         <button class="text-btn" id="importBtn" title="Importar progreso">Importar</button>
         <input id="importFile" type="file" accept="application/json" hidden>
         <button class="text-btn primary" id="finishWorkoutBtn" title="Guardar entrenamiento en historial">Finalizar entrenamiento</button>
         <button class="text-btn warning" id="resetDayBtn" title="Reiniciar marcas del dia">Reiniciar dia</button>
         <button class="text-btn primary" id="openEditorBtn" title="Editar rutina">Editar rutina</button>
+        <div class="menu-popover" id="menuPopover" aria-hidden="true">
+          <button class="text-btn" data-menu-action="export">Exportar</button>
+          <button class="text-btn" data-menu-action="import">Importar</button>
+          <button class="text-btn primary" data-menu-action="edit">Editar rutina</button>
+          <button class="text-btn warning" data-menu-action="reset">Reiniciar dia</button>
+        </div>
       </div>
     </header>
 
@@ -824,6 +922,16 @@
           <button type="button" class="text-btn danger" id="deleteExerciseBtn">Eliminar ejercicio</button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <div class="modal" id="exerciseModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h2>Ejercicio</h2>
+        <button class="icon-btn" id="closeExerciseBtn" title="Cerrar">x</button>
+      </div>
+      <div class="panel-body" id="exerciseModalBody"></div>
     </div>
   </div>
 
@@ -953,6 +1061,9 @@
       timer: document.getElementById("timerDisplay"),
       timerMode: document.getElementById("timerMode"),
       editor: document.getElementById("editorModal"),
+      exerciseModal: document.getElementById("exerciseModal"),
+      exerciseModalBody: document.getElementById("exerciseModalBody"),
+      menu: document.getElementById("menuPopover"),
       layout: document.getElementById("appLayout"),
       finish: document.getElementById("finishWorkoutBtn"),
       resetDay: document.getElementById("resetDayBtn"),
@@ -1106,8 +1217,13 @@
           <div class="card-actions">
             <button class="check ${store.done[item.id] ? "done" : ""}" data-done="${item.id}" title="Marcar completado">${store.done[item.id] ? "✓" : ""}</button>
             <button class="text-btn" data-start="${item.rest}" title="Iniciar descanso">Descanso</button>
-            <button class="text-btn" data-edit="${item.id}" title="Editar ejercicio">Editar</button>
+            <button class="text-btn" data-view="${item.id}" title="Ver detalle">Detalle</button>
           </div>
+          <form class="quick-log" data-quick-log="${item.id}">
+            <input name="weight" type="number" step="0.5" min="0" placeholder="kg">
+            <input name="reps" type="number" min="0" placeholder="reps">
+            <button class="text-btn primary" type="submit">Registrar</button>
+          </form>
         </article>
       `).join("");
 
@@ -1115,7 +1231,11 @@
         card.addEventListener("click", event => {
           if (event.target.closest("button")) return;
           store.selected = card.dataset.select;
-          render();
+          if (window.matchMedia("(max-width: 680px)").matches) {
+            openExerciseModal(store.selected);
+          } else {
+            render();
+          }
         });
       });
       document.querySelectorAll("[data-done]").forEach(btn => {
@@ -1133,20 +1253,39 @@
           startTimer(Number(btn.dataset.start));
         });
       });
-      document.querySelectorAll("[data-edit]").forEach(btn => {
+      document.querySelectorAll("[data-view]").forEach(btn => {
         btn.addEventListener("click", event => {
           event.stopPropagation();
-          openEditor(btn.dataset.edit);
+          openExerciseModal(btn.dataset.view);
+        });
+      });
+      document.querySelectorAll("[data-quick-log]").forEach(form => {
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const item = selectedExerciseById(form.dataset.quickLog);
+          if (!item) return;
+          const weight = form.elements.weight.value;
+          const reps = form.elements.reps.value;
+          if (!weight && !reps) return;
+          addLogEntry(item.id, { weight, reps, set: nextSetNumber(item.id) });
+          form.reset();
+          render();
         });
       });
     }
 
     function renderDetail() {
       const item = selectedExercise();
+      els.detail.innerHTML = renderDetailContent(item, "main");
+      attachLogForm("main", item.id);
+    }
+
+    function renderDetailContent(item, scope) {
       const logs = store.logs[item.id] || [];
       const latest = logs[logs.length - 1];
       const maxWeight = logs.reduce((max, log) => Math.max(max, Number(log.weight) || 0), 0);
-      els.detail.innerHTML = `
+      return `
         <div class="panel-head">
           <h2>Ficha tecnica</h2>
           <span class="pill">${patterns[item.pattern] || "Visual"}</span>
@@ -1161,32 +1300,71 @@
             <div class="mini"><span>Ultimo peso</span><strong>${latest ? latest.weight + " kg" : "Sin dato"}</strong></div>
             <div class="mini"><span>Mejor peso</span><strong>${maxWeight ? maxWeight + " kg" : "Sin dato"}</strong></div>
           </div>
-          <form class="log-form" id="logForm">
-            <div class="field"><label>Peso kg</label><input id="logWeight" type="number" step="0.5" min="0" placeholder="70"></div>
-            <div class="field"><label>Reps</label><input id="logReps" type="number" min="0" placeholder="8"></div>
-            <div class="field"><label>Serie</label><input id="logSet" type="number" min="1" placeholder="1"></div>
+          <form class="log-form" id="logForm-${scope}">
+            <div class="field"><label>Peso kg</label><input id="logWeight-${scope}" type="number" step="0.5" min="0" placeholder="70"></div>
+            <div class="field"><label>Reps</label><input id="logReps-${scope}" type="number" min="0" placeholder="8"></div>
+            <div class="field"><label>Serie</label><input id="logSet-${scope}" type="number" min="1" placeholder="${nextSetNumber(item.id)}"></div>
             <button class="text-btn primary" type="submit">Registrar</button>
           </form>
+          <button class="text-btn" type="button" data-modal-edit="${item.id}">Editar ejercicio</button>
           ${renderChart(logs)}
           ${renderLogTable(logs)}
         </div>
       `;
-      document.getElementById("logForm").addEventListener("submit", event => {
+    }
+
+    function attachLogForm(scope, itemId) {
+      const form = document.getElementById(`logForm-${scope}`);
+      if (!form) return;
+      form.addEventListener("submit", event => {
         event.preventDefault();
-        const weight = document.getElementById("logWeight").value;
-        const reps = document.getElementById("logReps").value;
-        const set = document.getElementById("logSet").value;
+        const weight = document.getElementById(`logWeight-${scope}`).value;
+        const reps = document.getElementById(`logReps-${scope}`).value;
+        const set = document.getElementById(`logSet-${scope}`).value || nextSetNumber(itemId);
         if (!weight && !reps) return;
-        const entry = {
-          date: new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }),
-          week: weekKey(),
-          weight,
-          reps,
-          set
-        };
-        store.logs[item.id] = [...(store.logs[item.id] || []), entry].slice(-30);
+        addLogEntry(itemId, { weight, reps, set });
         render();
+        if (scope === "modal") openExerciseModal(itemId);
       });
+      const editBtn = form.closest(".panel-body")?.querySelector(`[data-modal-edit="${itemId}"]`);
+      if (editBtn) {
+        editBtn.addEventListener("click", () => {
+          closeExerciseModal();
+          openEditor(itemId);
+        });
+      }
+    }
+
+    function openExerciseModal(id) {
+      const item = selectedExerciseById(id);
+      if (!item) return;
+      store.selected = id;
+      els.exerciseModalBody.innerHTML = renderDetailContent(item, "modal");
+      attachLogForm("modal", id);
+      els.exerciseModal.classList.add("open");
+      els.exerciseModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeExerciseModal() {
+      els.exerciseModal.classList.remove("open");
+      els.exerciseModal.setAttribute("aria-hidden", "true");
+    }
+
+    function addLogEntry(itemId, { weight, reps, set }) {
+      const entry = {
+        date: new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }),
+        week: weekKey(),
+        weight,
+        reps,
+        set
+      };
+      store.logs[itemId] = [...(store.logs[itemId] || []), entry].slice(-30);
+    }
+
+    function nextSetNumber(itemId) {
+      const logs = store.logs[itemId] || [];
+      const today = new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" });
+      return logs.filter(log => log.date === today).length + 1;
     }
 
     function renderChart(logs) {
@@ -1237,6 +1415,31 @@
 
     document.querySelectorAll("[data-rest]").forEach(btn => {
       btn.addEventListener("click", () => startTimer(Number(btn.dataset.rest)));
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", event => {
+      event.stopPropagation();
+      els.menu.classList.toggle("open");
+      els.menu.setAttribute("aria-hidden", els.menu.classList.contains("open") ? "false" : "true");
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".top-actions")) {
+        els.menu.classList.remove("open");
+        els.menu.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    document.querySelectorAll("[data-menu-action]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        els.menu.classList.remove("open");
+        els.menu.setAttribute("aria-hidden", "true");
+        const action = btn.dataset.menuAction;
+        if (action === "export") document.getElementById("exportBtn").click();
+        if (action === "import") document.getElementById("importBtn").click();
+        if (action === "edit") openEditor(selectedExercise().id);
+        if (action === "reset") document.getElementById("resetDayBtn").click();
+      });
     });
 
     document.getElementById("finishWorkoutBtn").addEventListener("click", () => {
@@ -1315,8 +1518,12 @@
 
     document.getElementById("openEditorBtn").addEventListener("click", () => openEditor(selectedExercise().id));
     document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
+    document.getElementById("closeExerciseBtn").addEventListener("click", closeExerciseModal);
     els.editor.addEventListener("click", event => {
       if (event.target === els.editor) closeEditor();
+    });
+    els.exerciseModal.addEventListener("click", event => {
+      if (event.target === els.exerciseModal) closeExerciseModal();
     });
 
     function openEditor(id) {
