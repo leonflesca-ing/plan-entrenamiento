@@ -1023,7 +1023,7 @@
       "d2-7": "https://fitcron.com/wp-content/uploads/2024/05/36791301-Sit-up-with-Arms-on-Chest_Waist_720.gif",
       "d2-8": "https://fitcron.com/wp-content/uploads/2024/05/06351301-Oblique-Crunches-Floor_waist_720.gif",
       "d3-1": "https://fitcron.com/wp-content/uploads/2021/03/03241301-Dumbbell-Incline-Palm-in-Press_Chest_720.gif",
-      "d3-2": "https://fitcron.com/wp-content/uploads/2021/03/01881301-Cable-Middle-Fly_Chest_720.gif",
+      "d3-2": "https://i.pinimg.com/originals/86/99/43/8699435cd110bbdbc4f06f56b6c4cf6e.gif",
       "d3-3": "https://fitcron.com/wp-content/uploads/2021/04/29621301-Lever-Seated-Hammer-Grip-Shoulder-Press_Shoulder_720.gif",
       "d3-4": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lateral-Raise.gif",
       "d3-5": "https://fitcron.com/wp-content/uploads/2021/04/06021301-Lever-Seated-Reverse-Fly_Shoulders_720.gif",
@@ -1050,6 +1050,7 @@
 
     applyRoutineCorrections();
     applyMediaCorrections();
+    applyCableFlyMediaCorrection();
 
     let timer = { total: 0, left: 0, interval: null };
 
@@ -1151,6 +1152,16 @@
         const item = store.routine.flatMap(day => day.exercises).find(exercise => exercise.id === id);
         if (item) item.media = exerciseMedia[id];
       });
+
+      localStorage.setItem(patchKey, "done");
+    }
+
+    function applyCableFlyMediaCorrection() {
+      const patchKey = storagePrefix + "mediaPatchCrucePoleas20260707";
+      if (localStorage.getItem(patchKey) === "done") return;
+
+      const item = store.routine.flatMap(day => day.exercises).find(exercise => exercise.id === "d3-2");
+      if (item) item.media = exerciseMedia["d3-2"];
 
       localStorage.setItem(patchKey, "done");
     }
