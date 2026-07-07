@@ -1017,19 +1017,19 @@
       "d2-1": "https://fitnessprogramer.com/wp-content/uploads/2021/02/BARBELL-SQUAT.gif",
       "d2-2": "https://fitcron.com/wp-content/uploads/2021/04/07401301-Sled-45%C2%B0-Leg-Wide-Press_Thighs_720.gif",
       "d2-3": "https://fitnessprogramer.com/wp-content/uploads/2021/02/LEG-EXTENSION.gif",
-      "d2-4": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Lying-Leg-Curl.gif",
+      "d2-4": "https://fitcron.com/wp-content/uploads/2021/04/05861301-Lever-Lying-Leg-Curl_Thighs_720.gif",
       "d2-5": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Romanian-Deadlift.gif",
       "d2-6": "https://fitcron.com/wp-content/uploads/2021/04/13911301-Sled-Calf-Press-On-Leg-Press_Calves_720.gif",
       "d2-7": "https://fitcron.com/wp-content/uploads/2024/05/36791301-Sit-up-with-Arms-on-Chest_Waist_720.gif",
       "d2-8": "https://fitcron.com/wp-content/uploads/2024/05/06351301-Oblique-Crunches-Floor_waist_720.gif",
       "d3-1": "https://fitcron.com/wp-content/uploads/2021/03/03241301-Dumbbell-Incline-Palm-in-Press_Chest_720.gif",
       "d3-2": "https://fitcron.com/wp-content/uploads/2021/03/01881301-Cable-Middle-Fly_Chest_720.gif",
-      "d3-3": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Lever-Shoulder-Press.gif",
+      "d3-3": "https://fitcron.com/wp-content/uploads/2021/04/29621301-Lever-Seated-Hammer-Grip-Shoulder-Press_Shoulder_720.gif",
       "d3-4": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lateral-Raise.gif",
-      "d3-5": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Bent-Over-Dumbbell-Rear-Delt-Raise.gif",
+      "d3-5": "https://fitcron.com/wp-content/uploads/2021/04/06021301-Lever-Seated-Reverse-Fly_Shoulders_720.gif",
       "d3-6": "https://fitcron.com/wp-content/uploads/2021/04/03521301-Dumbbell-Neutral-Grip-Bench-Press_Upper-Arms_720.gif",
-      "d3-7": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Cable-Pushdown.gif",
-      "d3-8": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Cable-Overhead-Triceps-Extension.gif"
+      "d3-7": "https://fitcron.com/wp-content/uploads/2021/04/02411301-Cable-Triceps-Pushdown-V-bar-attachment_Upper-Arms_720.gif",
+      "d3-8": "https://fitcron.com/wp-content/uploads/2021/04/17241301-Cable-Rope-High-Pulley-Overhead-Tricep-Extension_Upper-Arms_720.gif"
     };
 
     function ex(id, name, sets, reps, rest, muscles, pattern, notes) {
@@ -1049,6 +1049,7 @@
     };
 
     applyRoutineCorrections();
+    applyMediaCorrections();
 
     let timer = { total: 0, left: 0, interval: null };
 
@@ -1139,6 +1140,18 @@
 
       delete store.done["d2-9"];
       if (store.selected === "d2-9") store.selected = "d2-7";
+      localStorage.setItem(patchKey, "done");
+    }
+
+    function applyMediaCorrections() {
+      const patchKey = storagePrefix + "mediaPatch20260707b";
+      if (localStorage.getItem(patchKey) === "done") return;
+
+      ["d2-4", "d3-3", "d3-5", "d3-7", "d3-8"].forEach(id => {
+        const item = store.routine.flatMap(day => day.exercises).find(exercise => exercise.id === id);
+        if (item) item.media = exerciseMedia[id];
+      });
+
       localStorage.setItem(patchKey, "done");
     }
 
